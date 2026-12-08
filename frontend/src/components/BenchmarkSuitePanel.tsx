@@ -1,6 +1,7 @@
 import React from "react";
-import { BarChart3, Terminal, RefreshCw, CheckCircle2, Cpu } from "lucide-react";
+import { BarChart3, ChevronDown, RefreshCw } from "lucide-react";
 import type { LogEntry } from "../types";
+import { formatOriginLabel } from "../utils/format";
 
 interface Props {
   benchmarks: Record<string, any> | null;
@@ -19,21 +20,22 @@ export const BenchmarkSuitePanel: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 shadow-lg">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <BarChart3 className="h-4 w-4 text-cyan-400" />
-              Reproducible Benchmark, Ablation & Baseline Evaluation
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <BarChart3 className="h-4 w-4 text-slate-600" />
+              Benchmark &amp; Model Evaluation
             </h2>
-            <p className="text-xs text-slate-400">
-              Live measured comparison across CausalTwin, Ablations, Granger-Only, Correlation-Only, and Observational ML
+            <p className="text-xs text-slate-500">
+              Measured comparison across CausalTwin, ablations, Granger-only, correlation-only, and observational ML.
             </p>
           </div>
           <button
+            type="button"
             onClick={onRefreshBenchmarks}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             {loading ? "Running Benchmarks..." : "Re-run Suite"}
@@ -41,48 +43,48 @@ export const BenchmarkSuitePanel: React.FC<Props> = ({
         </div>
 
         {loading && scenarios.length === 0 ? (
-          <div className="rounded-lg border border-slate-800 bg-slate-950 p-6 text-center text-xs text-slate-400">
-            Running causal discovery, ablation, and ground-truth intervention benchmarks...
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+            Running causal discovery, ablation, and interventional validation benchmarks...
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {scenarios.map((sc) => (
-              <div key={sc.scenario_id} className="rounded-lg border border-slate-800 bg-slate-950/75 p-3.5">
-                <div className="mb-2 flex items-center justify-between gap-2">
+              <div key={sc.scenario_id} className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5">
+                <div className="mb-2.5 flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs font-bold text-slate-100">{sc.name}</div>
-                    <div className="font-mono text-[10px] text-slate-400">
-                      {sc.n_steps} steps • {sc.n_variables} vars • {sc.discovered_edge_count}{" "}
-                      {sc.discovered_edge_count === 1 ? "edge" : "edges"} • {sc.end_to_end_ms.toFixed(0)} ms e2e
+                    <div className="text-xs font-semibold text-slate-900">{sc.name}</div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
+                      {sc.n_steps} steps · {sc.n_variables} vars · {sc.discovered_edge_count}{" "}
+                      {sc.discovered_edge_count === 1 ? "edge" : "edges"} · {sc.end_to_end_ms.toFixed(0)} ms
                     </div>
                   </div>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-cyan-300">
-                    {sc.origin}
+                  <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                    {formatOriginLabel(sc.origin)}
                   </span>
                 </div>
 
                 {sc.graph_recovery && (
-                  <div className="mt-2 overflow-x-auto">
+                  <div className="mt-2 overflow-x-auto rounded-md border border-slate-200 bg-white">
                     <table className="w-full text-left text-[11px]">
                       <thead>
-                        <tr className="border-b border-slate-800 text-slate-400">
-                          <th className="py-1 pr-2">Method</th>
-                          <th className="py-1 px-1.5 text-right">F1</th>
-                          <th className="py-1 px-1.5 text-right">Prec</th>
-                          <th className="py-1 px-1.5 text-right">Rec</th>
-                          <th className="py-1 pl-1.5 text-right">SHD ↓</th>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                          <th className="py-1.5 px-2 font-medium">Method</th>
+                          <th className="py-1.5 px-1.5 text-right font-medium">F1</th>
+                          <th className="py-1.5 px-1.5 text-right font-medium">Prec</th>
+                          <th className="py-1.5 px-1.5 text-right font-medium">Rec</th>
+                          <th className="py-1.5 px-2 text-right font-medium">SHD</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-900">
+                      <tbody className="divide-y divide-slate-100">
                         {Object.entries(sc.graph_recovery).map(([method, m]: [string, any]) => {
                           const isCt = method.startsWith("CausalTwin");
                           return (
-                            <tr key={method} className={isCt ? "bg-cyan-500/10 font-semibold text-cyan-200" : "text-slate-300"}>
-                              <td className="py-1 pr-2">{method}</td>
-                              <td className="py-1 px-1.5 text-right font-mono">{m.f1.toFixed(3)}</td>
-                              <td className="py-1 px-1.5 text-right font-mono">{m.precision.toFixed(3)}</td>
-                              <td className="py-1 px-1.5 text-right font-mono">{m.recall.toFixed(3)}</td>
-                              <td className="py-1 pl-1.5 text-right font-mono">{m.shd}</td>
+                            <tr key={method} className={isCt ? "bg-sky-50/60 font-semibold text-slate-900" : "text-slate-600"}>
+                              <td className="py-1.5 px-2">{method}</td>
+                              <td className="py-1.5 px-1.5 text-right font-mono tabular-nums">{m.f1.toFixed(3)}</td>
+                              <td className="py-1.5 px-1.5 text-right font-mono tabular-nums">{m.precision.toFixed(3)}</td>
+                              <td className="py-1.5 px-1.5 text-right font-mono tabular-nums">{m.recall.toFixed(3)}</td>
+                              <td className="py-1.5 px-2 text-right font-mono tabular-nums">{m.shd}</td>
                             </tr>
                           );
                         })}
@@ -92,22 +94,22 @@ export const BenchmarkSuitePanel: React.FC<Props> = ({
                 )}
 
                 {sc.interventional_validation && (
-                  <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-md border border-slate-800 bg-slate-900/70 p-2 text-[11px]">
+                  <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-md border border-slate-200 bg-white p-2.5 text-[11px]">
                     <div>
-                      <div className="text-slate-400">CausalTwin Int. MAE</div>
-                      <div className="font-mono font-bold text-emerald-300">
+                      <div className="text-slate-500">CausalTwin MAE</div>
+                      <div className="font-mono font-semibold tabular-nums text-emerald-700">
                         {sc.interventional_validation.causaltwin_intervention_mae}
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400">Obs. ML Baseline MAE</div>
-                      <div className="font-mono font-bold text-rose-300">
+                      <div className="text-slate-500">Obs. ML MAE</div>
+                      <div className="font-mono font-semibold tabular-nums text-red-700">
                         {sc.interventional_validation.observational_ml_baseline_mae}
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400">80% CI Coverage</div>
-                      <div className="font-mono font-bold text-cyan-300">
+                      <div className="text-slate-500">80% CI Coverage</div>
+                      <div className="font-mono font-semibold tabular-nums text-slate-900">
                         {(sc.interventional_validation.empirical_80pct_coverage * 100).toFixed(0)}%
                       </div>
                     </div>
@@ -115,26 +117,31 @@ export const BenchmarkSuitePanel: React.FC<Props> = ({
                 )}
 
                 {sc.real_dataset_validation && (
-                  <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-md border border-slate-800 bg-slate-900/70 p-2 text-[11px]">
-                    <div>
-                      <div className="text-slate-400">SCM Model</div>
-                      <div className="font-mono font-semibold text-cyan-300">
-                        {sc.real_dataset_validation.target_model_type}
+                  <div className="mt-2.5 space-y-2">
+                    <div className="grid grid-cols-3 gap-2 rounded-md border border-slate-200 bg-white p-2.5 text-[11px]">
+                      <div>
+                        <div className="text-slate-500">SCM Model</div>
+                        <div className="font-mono font-semibold text-slate-900">
+                          {sc.real_dataset_validation.target_model_type}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Val R² / MAE</div>
+                        <div className="font-mono font-semibold tabular-nums text-slate-900">
+                          {sc.real_dataset_validation.target_val_r2} / {sc.real_dataset_validation.target_val_mae}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Target Shift</div>
+                        <div className="font-mono font-semibold tabular-nums text-emerald-700">
+                          {sc.real_dataset_validation.baseline_terminal_target} -&gt;{" "}
+                          {sc.real_dataset_validation.recommended_terminal_target ?? "—"}
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div className="text-slate-400">Val R² / MAE</div>
-                      <div className="font-mono font-semibold text-slate-200">
-                        {sc.real_dataset_validation.target_val_r2} / {sc.real_dataset_validation.target_val_mae}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-slate-400">Target Shift</div>
-                      <div className="font-mono font-semibold text-emerald-300">
-                        {sc.real_dataset_validation.baseline_terminal_target} →{" "}
-                        {sc.real_dataset_validation.recommended_terminal_target ?? "—"}
-                      </div>
-                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Real-world observational dataset: ground-truth DAG and counterfactuals are unobserved; evaluated via chronological 25% holdout.
+                    </p>
                   </div>
                 )}
               </div>
@@ -143,57 +150,66 @@ export const BenchmarkSuitePanel: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Architecture Summary + Live Execution Logs */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 shadow-lg">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Cpu className="h-4 w-4 text-purple-400" />
-            5-Stage CausalTwin Architecture Pipeline
-          </h3>
-          <ol className="mt-3 space-y-2 text-xs text-slate-300">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <span><strong>1. Ingestion & Event Alignment:</strong> Synchronizes continuous streams + discrete events into lagged windows.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <span><strong>2. Hybrid Causal Discovery:</strong> VAR residualization + DirectLiNGAM entropy asymmetry + Lasso/OLS pruning + block bootstrap confidence.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <span><strong>3. Structural Causal Twin:</strong> Per-node Ridge vs. HistGradientBoosting model selection + residual abduction.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <span><strong>4. Conformal do-Calculus Simulator:</strong> Graph surgery severing incoming edges + Monte Carlo uncertainty bands.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <span><strong>5. Minimal Intervention Solver:</strong> Cost-weighted L1 constrained optimizer over actionable causal ancestors.</span>
-            </li>
-          </ol>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 shadow-lg">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Terminal className="h-4 w-4 text-emerald-400" />
-            Backend Execution Logs
-          </h3>
-          <div className="mt-2.5 max-h-48 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-[11px]">
-            {logs.length === 0 ? (
-              <div className="text-slate-500">No execution events yet.</div>
-            ) : (
-              logs.map((entry, idx) => (
-                <div key={idx} className="border-b border-slate-900/80 py-1 last:border-0">
-                  <span className="text-slate-500">{entry.timestamp}</span>{" "}
-                  <span className="text-cyan-400">[{entry.scenario_id}]</span>{" "}
-                  <span className="text-slate-200">{entry.message}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+      {/* Validation Methodology */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <h3 className="text-sm font-semibold text-slate-900">Validation Methodology</h3>
+        <ol className="mt-2.5 grid gap-2 text-xs text-slate-600 md:grid-cols-5">
+          <li className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="font-semibold text-slate-900">1. Ingestion</div>
+            <p className="mt-1">Aligns multivariate telemetry streams and discrete system events into lagged windows.</p>
+          </li>
+          <li className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="font-semibold text-slate-900">2. Causal Discovery</div>
+            <p className="mt-1">VAR residualization, DirectLiNGAM orientation, Lasso/OLS pruning, and block bootstrap.</p>
+          </li>
+          <li className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="font-semibold text-slate-900">3. Structural Twin</div>
+            <p className="mt-1">Per-node Ridge vs. HistGradientBoosting selection on a chronological 75/25 split.</p>
+          </li>
+          <li className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="font-semibold text-slate-900">4. Graph Surgery</div>
+            <p className="mt-1">Severs incoming edges for intervened nodes and rolls out 80% Monte Carlo residual bands.</p>
+          </li>
+          <li className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div className="font-semibold text-slate-900">5. Minimal Fix</div>
+            <p className="mt-1">Cost-weighted L1 optimization over actionable causal ancestors only.</p>
+          </li>
+        </ol>
       </div>
+
+      {/* Collapsible Execution Logs */}
+      <details className="rounded-xl border border-slate-200 bg-white shadow-xs">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50">
+          <span>Execution Logs ({logs.length})</span>
+          <ChevronDown className="h-4 w-4 text-slate-500" />
+        </summary>
+        <div className="border-t border-slate-200 p-4">
+          {logs.length === 0 ? (
+            <div className="text-xs text-slate-500">No execution events recorded yet.</div>
+          ) : (
+            <div className="max-h-60 overflow-y-auto rounded-lg border border-slate-200">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-slate-50 text-slate-500">
+                  <tr className="border-b border-slate-200">
+                    <th className="py-1.5 px-2.5 font-medium">Time (UTC)</th>
+                    <th className="py-1.5 px-2.5 font-medium">Scenario</th>
+                    <th className="py-1.5 px-2.5 font-medium">Message</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+                  {logs.map((entry, idx) => (
+                    <tr key={idx}>
+                      <td className="whitespace-nowrap py-1.5 px-2.5 text-slate-500">{entry.timestamp}</td>
+                      <td className="whitespace-nowrap py-1.5 px-2.5 text-slate-700">{entry.scenario_id}</td>
+                      <td className="py-1.5 px-2.5 text-slate-800">{entry.message}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </details>
     </div>
   );
 };

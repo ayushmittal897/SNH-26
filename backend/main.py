@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -28,11 +29,17 @@ app = FastAPI(
     version=__version__,
 )
 
+_raw_origins = os.getenv(
+    "CORS_ALLOW_ORIGINS",
+    "http://127.0.0.1:8000,http://localhost:8000,http://localhost:5173",
+)
+_cors_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -119,6 +126,8 @@ async def upload_csv(
 ) -> Dict[str, Any]:
     try:
         raw = await file.read()
+        if len(raw) > 10 * 1024 * 1024:
+            raise ValueError("CSV file exceeds maximum allowed size of 10 MB.")
         non_act_list = [x.strip() for x in non_actionable.split(",") if x.strip()]
         ctx = service.register_custom_csv(
             csv_bytes=raw,
